@@ -198,13 +198,69 @@
     }
 
     // ================================================
-    // CONTACT FORM — character counter + submit
+    // CONTACT FORM — character counter + static submit
     // ================================================
     const messageField = document.getElementById('message');
     const charCounter = document.getElementById('charCounter');
     if (messageField && charCounter) {
         messageField.addEventListener('input', () => {
             charCounter.textContent = messageField.value.length + '/5000';
+        });
+    }
+
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Clear previous errors & alerts
+            contactForm.querySelectorAll('.form-error.js-error').forEach(el => el.remove());
+            contactForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+            const prevAlert = contactForm.parentElement.querySelector('.alert-success');
+            if (prevAlert) prevAlert.remove();
+
+            const nameEl = document.getElementById('name');
+            const emailEl = document.getElementById('email');
+            const subjectEl = document.getElementById('subject');
+            const msgEl = document.getElementById('message');
+
+            const name = nameEl ? nameEl.value.trim() : '';
+            const email = emailEl ? emailEl.value.trim() : '';
+            const subject = subjectEl ? subjectEl.value.trim() : '';
+            const message = msgEl ? msgEl.value.trim() : '';
+
+            const errors = [];
+            if (name.length < 2) errors.push({ el: nameEl, msg: 'Nama minimal 2 karakter.' });
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push({ el: emailEl, msg: 'Format email tidak valid.' });
+            if (subject.length < 3) errors.push({ el: subjectEl, msg: 'Subjek minimal 3 karakter.' });
+            if (message.length < 10) errors.push({ el: msgEl, msg: 'Pesan minimal 10 karakter.' });
+
+            if (errors.length > 0) {
+                errors.forEach(({ el, msg }) => {
+                    if (!el) return;
+                    el.classList.add('is-invalid');
+                    const p = document.createElement('p');
+                    p.className = 'form-error js-error';
+                    p.setAttribute('role', 'alert');
+                    p.textContent = msg;
+                    el.parentElement.appendChild(p);
+                });
+                errors[0].el?.focus();
+                return;
+            }
+
+            const alert = document.createElement('div');
+            alert.className = 'alert-success';
+            alert.setAttribute('role', 'status');
+            alert.textContent = 'Pesan siap dikirim! Membuka aplikasi email Anda...';
+            contactForm.parentElement.insertBefore(alert, contactForm);
+
+            const mailtoBody = `Nama: ${name}\nEmail: ${email}\n\n${message}`;
+            const mailtoUrl = `mailto:250401048@student.umri.ac.id?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailtoBody)}`;
+            window.location.href = mailtoUrl;
+
+            contactForm.reset();
+            if (charCounter) charCounter.textContent = '0/5000';
         });
     }
 
